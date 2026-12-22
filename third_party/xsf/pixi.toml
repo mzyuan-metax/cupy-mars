@@ -1,0 +1,124 @@
+[workspace]
+name = "xsf"
+version = "0.2.2"
+description = "Special function implementations."
+authors = [
+  "Albert Steppi <albert.steppi@gmail.com>",
+  "Irwin Zaid <irwin.zaid@gmail.com>",
+  "Florian Bourgey <bourgeyflorian@gmail.com>",
+  "Lucas Colley <lucas.colley8@gmail.com>",
+  "Daniel Schmitz <danielschmitzsiegen@googlemail.com>",
+]
+platforms = [
+  "linux-64",
+  { platform = "linux-64", cuda = "13.0" },
+  { platform = "linux-64", cuda = "12.0" },
+  "linux-aarch64",
+  "osx-arm64",
+  "win-64",
+  "osx-64",
+]
+channels = ["https://prefix.dev/conda-forge"]
+requires-pixi = ">=0.77.1"  # this fixes caching of the xsf packages
+preview = ["pixi-build"]
+
+[workspace.target.win.build-variants]
+cxx_compiler = ["vs2026"]
+
+[package]
+name = { workspace = true }
+version = { workspace = true }
+build = {
+  backend.name = "pixi-build-cmake",
+  # for the header-only package, headers are not automatically input-tracked
+  # as they are not visible to `ninja`
+  config.extra-input-globs = ["include/xsf/**/*"],
+}
+
+[target.unix.activation]
+env.SHARE_PREFIX = "$CONDA_PREFIX/share"
+
+[target.win.activation]
+env.SHARE_PREFIX = "%CONDA_PREFIX%/Library/share"
+
+[tasks.tests]
+description = "Run test suite."
+cmd = ["ctest", "--output-on-failure", "--test-dir", "$SHARE_PREFIX/xsf/tests"]
+default-environment = "tests-release"
+
+[environments]
+tests-release.dependencies.xsf.path = "packages/tests-release"
+tests-debug.dependencies.xsf.path = "packages/tests-debug"
+
+coverage = {
+  platforms = ["linux-64", "linux-aarch64", "osx-64", "osx-arm64"],
+  dependencies = {
+    xsf.path = "packages/coverage",
+  },
+  activation = {
+    env = {
+      COVERAGE_DIR = "$CONDA_PREFIX/share/xsf/cov",
+      GCOV_PREFIX = "$CONDA_PREFIX/share/xsf/cov",
+    },
+    scripts = ["scripts/coverage_activation.sh"],
+  },
+  tasks = {
+    coverage = {
+      description = "Generate HTML coverage report.",
+      depends-on = [{
+        task = "tests",
+        environment = "coverage",
+      }],
+      cmd = "scripts/coverage.sh",
+    },
+    open-coverage = {
+      description = "Open HTML coverage report.",
+      depends-on = "coverage",
+      cmd = ["open", "$SHARE_PREFIX/xsf/cov/coverage_report/index.html"],
+    },
+  }
+}
+
+cupy-tests = {
+  platforms = ["linux-64-cuda-13-0", "linux-64-cuda-12-0"],
+  target.linux-64-cuda-13-0.dependencies.cuda-version = "==13.0",
+  target.linux-64-cuda-12-0.dependencies.cuda-version = "==12.0",
+  dependencies = {
+    xsf.path = ".",
+    xsref = {
+      git = "https://github.com/scipy/xsref",
+      rev = "b511621d228fdc660f3471f2855fd9955652f34d",
+    },
+    cupy = "*",
+    pytest-forked = "*",
+    pytest-xdist = "*",
+    polars = "*",
+  },
+  # TODO: Right now, we restrict the cache to in memory to prevent
+  # kernels compiled against old versions of the xsf headers being used
+  # between test runs.
+  # We need to investigate how to fix the cache validation before enabling
+  # kernel caching on disk.
+  activation.env.CUPY_CACHE_IN_MEMORY = "1",
+  tasks.test-cupy = {
+    description = "Run CuPy integration tests.",
+    cmd = "pytest -n auto --forked python_tests/test_cupy.py",
+  },
+}
+
+lint = {
+  dependencies = {
+    git = "*",
+    clang-format = "23.*",
+  },
+  tasks = {
+    format = {
+      description = "Format tracked C++ source and header files in place.",
+      cmd = "git ls-files '*.cpp' '*.h' | xargs clang-format --style=file -i",
+    },
+    format-dry-error = {
+      description = "Check C++ formatting and fail if any file needs changes.",
+      cmd = "git ls-files '*.cpp' '*.h' | xargs clang-format --style=file --Werror --dry-run",
+    },
+  },
+}
