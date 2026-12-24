@@ -1,0 +1,1053 @@
+{
+ "cupy_version": "12.0.0+cupy12.0.0.hpcc3.10.2.6",
+ "groups": {
+  "ufuncs": {
+   "public_count": 454,
+   "probed": 25,
+   "probed_ok": 25,
+   "items": [
+    {
+     "api": "sin",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "cos",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "exp",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "log",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "sqrt",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "absolute",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "sign",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "ceil",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "floor",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "rint",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "isnan",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "isinf",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "maximum",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "minimum",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "power",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "mod",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "left_shift",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "gcd",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "arctan2",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "hypot",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "float_power",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "cbrt",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "exp2",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "log1p",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "clip",
+     "ok": true,
+     "err": ""
+    }
+   ],
+   "candidates": [
+    "AxisError",
+    "ComplexWarning",
+    "DataSource",
+    "ElementwiseKernel",
+    "ModuleDeprecationWarning",
+    "RankWarning",
+    "RawKernel",
+    "RawModule",
+    "ReductionKernel",
+    "TooHardError",
+    "VisibleDeprecationWarning",
+    "abs",
+    "absolute",
+    "add",
+    "all",
+    "allclose",
+    "alltrue",
+    "amax",
+    "amin",
+    "angle",
+    "any",
+    "append",
+    "apply_along_axis",
+    "arange",
+    "arccos",
+    "arccosh",
+    "arcsin",
+    "arcsinh",
+    "arctan",
+    "arctan2",
+    "arctanh",
+    "argmax",
+    "argmin",
+    "argpartition",
+    "argsort",
+    "argwhere",
+    "around",
+    "array",
+    "array2string",
+    "array_equal",
+    "array_equiv",
+    "array_repr",
+    "array_split",
+    "array_str",
+    "asanyarray",
+    "asarray",
+    "asarray_chkfinite",
+    "ascontiguousarray",
+    "asfarray",
+    "asfortranarray",
+    "asnumpy",
+    "atleast_1d",
+    "atleast_2d",
+    "atleast_3d",
+    "average",
+    "bartlett",
+    "base_repr",
+    "binary_repr",
+    "bincount",
+    "bitwise_and",
+    "bitwise_not",
+    "bitwise_or",
+    "bitwise_xor",
+    "blackman",
+    "bool_",
+    "broadcast",
+    "broadcast_arrays",
+    "broadcast_shapes",
+    "broadcast_to",
+    "byte",
+    "byte_bounds",
+    "can_cast",
+    "cbrt",
+    "cdouble",
+    "ceil",
+    "cfloat",
+    "choose",
+    "clear_memo",
+    "clip",
+    "column_stack",
+    "common_type",
+    "complex128",
+    "complex64",
+    "complex_",
+    "complexfloating",
+    "compress",
+    "concatenate",
+    "conj",
+    "conjugate",
+    "convolve",
+    "copy",
+    "copysign",
+    "copyto",
+    "corrcoef",
+    "correlate",
+    "cos",
+    "cosh",
+    "count_nonzero",
+    "cov",
+    "cross",
+    "csingle",
+    "cumprod",
+    "cumproduct",
+    "cumsum",
+    "deg2rad",
+    "degrees",
+    "diag",
+    "diag_indices",
+    "diag_indices_from",
+    "diagflat",
+    "diagonal",
+    "diff",
+    "digitize",
+    "disp",
+    "divide",
+    "divmod",
+    "dot",
+    "double",
+    "dsplit",
+    "dstack",
+    "dtype",
+    "ediff1d",
+    "einsum",
+    "empty",
+    "empty_like",
+    "equal",
+    "exp",
+    "exp2",
+    "expand_dims",
+    "expm1",
+    "extract",
+    "eye",
+    "fabs",
+    "fill_diagonal",
+    "find_common_type",
+    "finfo",
+    "fix",
+    "flatiter",
+    "flatnonzero",
+    "flip",
+    "fliplr",
+    "flipud",
+    "float16",
+    "float32",
+    "float64",
+    "float_",
+    "float_power",
+    "floating",
+    "floor",
+    "floor_divide",
+    "fmax",
+    "fmin",
+    "fmod",
+    "format_float_positional",
+    "format_float_scientific",
+    "format_parser",
+    "frexp",
+    "fromDlpack",
+    "from_dlpack",
+    "frombuffer",
+    "fromfile",
+    "fromfunction",
+    "fromiter",
+    "fromstring",
+    "full",
+    "full_like",
+    "fuse",
+    "gcd",
+    "generic",
+    "genfromtxt",
+    "get_array_module",
+    "get_array_wrap",
+    "get_default_memory_pool",
+    "get_default_pinned_memory_pool",
+    "get_printoptions",
+    "gradient",
+    "greater",
+    "greater_equal",
+    "half",
+    "hamming",
+    "hanning",
+    "heaviside",
+    "histogram",
+    "histogram2d",
+    "histogramdd",
+    "hsplit",
+    "hstack",
+    "hypot",
+    "i0",
+    "identity",
+    "iinfo",
+    "imag",
+    "in1d",
+    "indices",
+    "inexact",
+    "inner",
+    "int16",
+    "int32",
+    "int64",
+    "int8",
+    "int_",
+    "intc",
+    "integer",
+    "interp",
+    "intersect1d",
+    "intp",
+    "invert",
+    "is_available",
+    "isclose",
+    "iscomplex",
+    "iscomplexobj",
+    "isfinite",
+    "isfortran",
+    "isin",
+    "isinf",
+    "isnan",
+    "isneginf",
+    "isposinf",
+    "isreal",
+    "isrealobj",
+    "isscalar",
+    "issctype",
+    "issubclass_",
+    "issubdtype",
+    "issubsctype",
+    "iterable",
+    "ix_",
+    "kaiser",
+    "kron",
+    "lcm",
+    "ldexp",
+    "left_shift",
+    "less",
+    "less_equal",
+    "lexsort",
+    "linspace",
+    "load",
+    "loadtxt",
+    "log",
+    "log10",
+    "log1p",
+    "log2",
+    "logaddexp",
+    "logaddexp2",
+    "logical_and",
+    "logical_not",
+    "logical_or",
+    "logical_xor",
+    "logspace",
+    "longfloat",
+    "longlong",
+    "mask_indices",
+    "matmul",
+    "max",
+    "maximum",
+    "may_share_memory",
+    "mean",
+    "median",
+    "memoize",
+    "meshgrid",
+    "min",
+    "min_scalar_type",
+    "minimum",
+    "mintypecode",
+    "mod",
+    "modf",
+    "moveaxis",
+    "msort",
+    "multiply",
+    "nan_to_num",
+    "nanargmax",
+    "nanargmin",
+    "nancumprod",
+    "nancumsum",
+    "nanmax",
+    "nanmean",
+    "nanmedian",
+    "nanmin",
+    "nanprod",
+    "nanstd",
+    "nansum",
+    "nanvar",
+    "ndarray",
+    "ndim",
+    "ndindex",
+    "negative",
+    "nextafter",
+    "nonzero",
+    "not_equal",
+    "number",
+    "obj2sctype",
+    "ones",
+    "ones_like",
+    "outer",
+    "packbits",
+    "pad",
+    "partition",
+    "percentile",
+    "piecewise",
+    "place",
+    "poly",
+    "poly1d",
+    "polyadd",
+    "polyfit",
+    "polymul",
+    "polysub",
+    "polyval",
+    "positive",
+    "power",
+    "printoptions",
+    "prod",
+    "product",
+    "promote_types",
+    "ptp",
+    "put",
+    "putmask",
+    "quantile",
+    "rad2deg",
+    "radians",
+    "ravel",
+    "ravel_multi_index",
+    "real",
+    "real_if_close",
+    "reciprocal",
+    "remainder",
+    "repeat",
+    "require",
+    "reshape",
+    "resize",
+    "result_type",
+    "right_shift",
+    "rint",
+    "roll",
+    "rollaxis",
+    "roots",
+    "rot90",
+    "round",
+    "round_",
+    "row_stack",
+    "safe_eval",
+    "save",
+    "savetxt",
+    "savez",
+    "savez_compressed",
+    "sctype2char",
+    "searchsorted",
+    "select",
+    "set_printoptions",
+    "set_string_function",
+    "setdiff1d",
+    "setxor1d",
+    "shape",
+    "shares_memory",
+    "short",
+    "show_config",
+    "sign",
+    "signbit",
+    "signedinteger",
+    "sin",
+    "sinc",
+    "single",
+    "singlecomplex",
+    "sinh",
+    "size",
+    "sometrue",
+    "sort",
+    "sort_complex",
+    "split",
+    "sqrt",
+    "square",
+    "squeeze",
+    "stack",
+    "std",
+    "subtract",
+    "sum",
+    "swapaxes",
+    "take",
+    "take_along_axis",
+    "tan",
+    "tanh",
+    "tensordot",
+    "tile",
+    "trace",
+    "transpose",
+    "trapz",
+    "tri",
+    "tril",
+    "tril_indices",
+    "tril_indices_from",
+    "trim_zeros",
+    "triu",
+    "triu_indices",
+    "triu_indices_from",
+    "true_divide",
+    "trunc",
+    "typename",
+    "ubyte",
+    "ufunc",
+    "uint",
+    "uint16",
+    "uint32",
+    "uint64",
+    "uint8",
+    "uintc",
+    "uintp",
+    "ulonglong",
+    "union1d",
+    "unique",
+    "unpackbits",
+    "unravel_index",
+    "unsignedinteger",
+    "unwrap",
+    "ushort",
+    "vander",
+    "var",
+    "vdot",
+    "vectorize",
+    "vsplit",
+    "vstack",
+    "where",
+    "who",
+    "zeros",
+    "zeros_like"
+   ]
+  },
+  "fft": {
+   "public_count": 19,
+   "probed": 18,
+   "probed_ok": 18,
+   "items": [
+    {
+     "api": "fft",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "ifft",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "rfft",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "irfft",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "hfft",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "ihfft",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "fft2",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "ifft2",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "rfft2",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "irfft2",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "fftn",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "ifftn",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "rfftn",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "irfftn",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "fftfreq",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "rfftfreq",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "fftshift",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "ifftshift",
+     "ok": true,
+     "err": ""
+    }
+   ]
+  },
+  "linalg": {
+   "public_count": 17,
+   "probed": 21,
+   "probed_ok": 19,
+   "items": [
+    {
+     "api": "matmul",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "dot",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "vdot",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "inner",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "outer",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "norm",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "solve",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "inv",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "det",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "pinv",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "matrix_rank",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "eigh",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "eigvalsh",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "svd",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "lstsq",
+     "ok": false,
+     "err": "LinAlgError: Incompatible dimensions"
+    },
+    {
+     "api": "slogdet",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "cholesky",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "qr",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "matrix_power",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "cross",
+     "ok": false,
+     "err": "AttributeError: module 'cupy.linalg' has no attribute 'cross'"
+    },
+    {
+     "api": "tensordot",
+     "ok": true,
+     "err": ""
+    }
+   ]
+  },
+  "random": {
+   "public_count": 59,
+   "probed": 19,
+   "probed_ok": 19,
+   "items": [
+    {
+     "api": "seed",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "uniform",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "normal",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "randint",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "random",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "rand",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "standard_normal",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "poisson",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "binomial",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "exponential",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "gamma",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "beta",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "choice",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "permutation",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "shuffle",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "multinomial",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "bytes",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "default_rng",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "generator_standard_normal",
+     "ok": true,
+     "err": ""
+    }
+   ]
+  },
+  "sparse": {
+   "public_count": 27,
+   "probed": 14,
+   "probed_ok": 11,
+   "items": [
+    {
+     "api": "csr_matrix",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "csr_matvec",
+     "ok": false,
+     "err": "ValueError: matmul: Input operand 0 does not have enough dimensions (has 0, gufunc core with signature (n?,k),(k,m?)->(n?,m?) requires 1)"
+    },
+    {
+     "api": "csr_matmat",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "transpose",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "tocsc",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "tonp",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "csr_solve",
+     "ok": false,
+     "err": "AttributeError: module 'cupyx.scipy.sparse' has no attribute 'linalg'"
+    },
+    {
+     "api": "identity",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "diags",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "eye",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "random_sparse",
+     "ok": false,
+     "err": "AttributeError: random_sparse"
+    },
+    {
+     "api": "csc_matrix",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "coo_matrix",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "csr_row_norms",
+     "ok": true,
+     "err": ""
+    }
+   ]
+  },
+  "ndimage": {
+   "public_count": 67,
+   "probed": 16,
+   "probed_ok": 5,
+   "items": [
+    {
+     "api": "gaussian_filter",
+     "ok": false,
+     "err": "TypeError: gaussian_filter() got an unexpected keyword argument 'size'"
+    },
+    {
+     "api": "uniform_filter",
+     "ok": false,
+     "err": "JitifyException: Runtime compilation failed"
+    },
+    {
+     "api": "maximum_filter",
+     "ok": false,
+     "err": "JitifyException: Runtime compilation failed"
+    },
+    {
+     "api": "minimum_filter",
+     "ok": false,
+     "err": "JitifyException: Runtime compilation failed"
+    },
+    {
+     "api": "median_filter",
+     "ok": false,
+     "err": "JitifyException: Runtime compilation failed"
+    },
+    {
+     "api": "binary_erosion",
+     "ok": false,
+     "err": "JitifyException: Runtime compilation failed"
+    },
+    {
+     "api": "binary_dilation",
+     "ok": false,
+     "err": "JitifyException: Runtime compilation failed"
+    },
+    {
+     "api": "label",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "sum_labels",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "mean",
+     "ok": false,
+     "err": "TypeError: mean() got an unexpected keyword argument 'size'"
+    },
+    {
+     "api": "shift",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "rotate",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "zoom",
+     "ok": true,
+     "err": ""
+    },
+    {
+     "api": "map_coordinates",
+     "ok": false,
+     "err": "TypeError: Unsupported type <class 'numpy.ndarray'>"
+    },
+    {
+     "api": "sobel",
+     "ok": false,
+     "err": "JitifyException: Runtime compilation failed"
+    },
+    {
+     "api": "laplace",
+     "ok": false,
+     "err": "JitifyException: Runtime compilation failed"
+    }
+   ]
+  }
+ },
+ "top_level_public_count": 454,
+ "features": {
+  "nccl_available": false,
+  "cub_build_version": 11060,
+  "nvrtc_version": [
+   11,
+   6
+  ],
+  "nvrtc_archs": [
+   80,
+   75,
+   70
+  ],
+  "device_count": 1,
+  "warpSize": 64
+ }
+}
