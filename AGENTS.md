@@ -74,6 +74,8 @@
 为 12.0 特有捆绑 CUDA 头目录（hpcc JIT 跳过，见 §5-8）；子模块仅
 `cupy/_core/include/cupy/{cub,jitify}`（cub 1.8.0——stub 路线下不参与构建；jitify
 pin 4a37de0 参与构建）。无 third_party/（12.0 代际布局）。
+- `mars/`：移植工作目录（QUICK_START/ENV/PERF/PROMPT/requirements/docs/reports/
+  benchmarks/tests/scripts；目录说明见 `mars/README.md`）。
 
 ## 4. 构建指南
 
@@ -128,7 +130,7 @@ warpSize=64；wnvrtc archs=[80,75,70]；jitify 子模块浅克隆即可（check_
 11. **共享机纪律**：ht-smi 查空闲卡；GPU 测试排队（gpu-run.sh）；禁 pkill -f；
     编译限核降 priority。
 
-## 6. 验证状态（真机实测，2026-12-23）
+## 6. 验证状态（真机实测，2026-12-23 / 2026-12-25 复核）
 
 - **numpy 对拍：21 PASS / 0 FAIL**（与主线同一套件：ndarray 全操作/dtype 全谱/
   ufuncs+特殊值/归约多轴+大数组 warp64/linalg matmul-solve-inv-det-eigvalsh/FFT 全族/
@@ -141,6 +143,45 @@ warpSize=64；wnvrtc archs=[80,75,70]；jitify 子模块浅克隆即可（check_
 - 运行环境：LD_LIBRARY_PATH=/opt/hpcc/... + CUDA_PATH=~/fa-cudir +
   PATH=~/fa-cudir/bin:$PATH；GPU 测试经 gpu-run.sh 排队。
 
+### 6.1 功能测试闭环复核（2026-12-25，runner 实跑）
+
+一键 runner：`bash mars/tests/run_all.sh`（版本线自动探测 → 12.0；venv 自动选择
+venv-cupy12；flock 排队；分步超时）。全绿：
+
+| 步骤 | 12.0（v12.0.0） |
+|---|---|
+| S0 补丁面回归（静态） | 18/18 PASS |
+| S1 SoftLink 后端冒烟（8 项） | 8/8 PASS（B1 断言兼容 12.0 编译期链接形态：libruntime_cu 映射） |
+| S2 numpy 对拍 | 21/21 PASS |
+| S3 JIT 内核 | 9/9 PASS |
+| S4 API 面采集 | 454 顶层（刷新 coverage_api_12.json） |
+
+**复核新发现**（详见 `mars/docs/KNOWN-ISSUES.md`）：
+1. **KI-CUPY-06**：COO→CSR 重复项触发 hcspCoo2CsrKernel ATU trap（Xnack 0x8）——
+   隔离取证：random/sorted 含重复 trap、无重复 OK、main 线同输入 OK；已规避
+   （构造前去重）。12.0 特有（main 线无此问题）。
+2. **KI-CUPY-03 定性确认**：ndimage filter 族 9 项 JitifyException 复现
+   （⏳ 初判不支持——jitify compat 头为转支持候选，机制同 nvrtc compat 头）。
+3. **fp32 GEMM TF32 级精度**（KI-CUPY-01，双线同）：对拍须 fp64 严格口径。
+4. **B-9**：验证脚本仓库根运行被源码 cupy/ 遮蔽（sys.path[0]）——runner 已内置
+   拷出运行。
+
+### 6.2 测试覆盖明细（§5A 四态清单入口）
+
+- 算子清单：`mars/reports/ops-coverage.md`（12.0 节：13/13 涉及族，COO→CSR
+  重复项 ❌ 子项 + ndimage jitify ⏳ 单列）。
+- 函数 API 清单：`mars/reports/api-coverage.md`（12.0 节：102/104=98.1% +
+  9 项初判 ⏳；cross/csr_solve ❌ 为上游版本面事实）。
+- 机器可读数据：`coverage_api_12.json`（2026-12-25 刷新）。
+- 复现入口：`mars/tests/run_all.sh`（宣称与实跑一致，§5A runner 门禁）。
+
+### 6.3 审计记录
+
+| 日期 | 场景 | 对象 | 结论 | 命中/误报定性 | 处理 |
+|---|---|---|---|---|---|
+| 2026-12-25 | 全树红线（推送前） | cupy-mars 12.0 树 | 首轮 FAIL → 清理后 **AUDIT PASS** | 真命中：根 `.pre-commit-config.yaml`（1 文件，跟踪态）；其余 5 项检查零命中 | `git rm` 移除（chore 提交） |
+| 2026-12-25 | commit 文本审计 | 本批增量 commit message | `audit.sh --text` 零命中 | — | 见推送记录 |
+
 ## 7. 已知限制/边界
 
 见 [COVERAGE.md](COVERAGE.md) §3（10 项逐项）。要点：NCCL/cub 功能面（stub）/cudnn/
@@ -150,7 +191,7 @@ cutensor/cusparselt/jitify 模式/LTOIR/RDC/bfloat16（ml_dtypes）/NaN 排尾/�
 ## 8. 相关技能
 
 - `mars-hpcc-offline-build`（离线真卡构建方法论）
-- `mars-hpcc-github`（发布规范：孤儿单提交/tag/禁串审计/Projects 回写）
+- `mars-hpcc-github`（发布规范：README 十节（版本分支单版英文裁剪）/孤儿单提交/tag/禁串审计/Projects 回写）
 - `mars-hpcc-dev-libraries`（hcBLAS/hcRAND/hcSOLVER/hcSPARSE/hcFFT/hcCL API 参照）
 - `mars-hpcc-dev-runtime`（hc_runtime API 参照）
 - `mars-hpcc-gpu-specs`（warp 64/编译口径/踩坑清单）

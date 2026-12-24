@@ -1,0 +1,14 @@
+# cupy-mars 依赖（12.0 对齐线；精确版本锁定。上游依赖清单保留原位：setup.cfg/setup.py）
+#
+# 运行依赖（wheel 安装后 import cupy 所需）：
+numpy>=1.20,<1.27           # 12.0 线（main 线为 numpy>=2.0,<2.7——见 main 分支同名文件）
+fastrlock>=0.5              # 12.0 运行+构建依赖（14.x 已移除 fastrlock）
+#
+# 构建依赖（真机构建环境，离线轮子口径）：
+# Cython>=0.29.22,<3        # 12.0 线（实证 0.29.37 + py3.12 setuptools shim 可行）
+# setuptools                # venv 必装（_distutils_hack shim——py3.12 无 stdlib distutils，
+#                           # install/cupy_builder 直接 import distutils）
+# wheel / packaging
+#
+# 可选（未装则对应特性降级）：
+# ml-dtypes                 # bfloat16（12.0 线未验证）

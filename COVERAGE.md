@@ -44,9 +44,13 @@
 
 ### 2.2 API 采集（coverage_api_12.json）
 
-见 JSON（顶层公开 API 计数 + 分组冒烟）。12.0 API 面小于 14.3（无 cuda.compute/nvmath
-加速路径、无 cupyx.cuda、cudnn 为遗留模块等）；冒烟未通过项为探针构造/API 签名差异
-（与主线同类），逐项定性见 main 分支 COVERAGE.md §2 说明模式。
+顶层公开 API **454**（14.3 为 485——12.0 面更小：无 cuda.compute/nvmath 加速路径、
+无 cupyx.cuda、cudnn 为遗留模块等）。2026-12-25 刷新（runner S4）：ufuncs 25/25、
+fft 18/18、linalg 19/21（cross=12.0 无此 API；lstsq 补探针 ✅）、random 19/19、
+sparse 11/14（csr_matvec/random_sparse 补探针 ✅；csr_solve=上游无此模块）、
+ndimage 5/16（filter 族 9 项 jitify 缺口 §3-5；mean/map_coordinates 补探针 ✅）。
+四态清单（含补探针后口径）：`mars/reports/api-coverage.md`（12.0 节：102/104=98.1%
++ 9 项初判 ⏳）。
 
 ## 3. 不支持清单（12.0 线逐项 + 原因 + 替代）
 
@@ -73,14 +77,24 @@
    需 `options=('--std=c++14',)`（14.x 默认允许；12.x 强制——非移植缺陷）。
 10. **JIT 头解析依赖 CUDA_PATH**：`_cuda_path`（CUDA_PATH 环境变量）→ bridge include
     提供 cuda_fp16.h 等（上游标准机制；运行环境需含 CUDA_PATH——见 AGENTS.md §4）。
+11. **COO→CSR 重复项构造 trap**（2026-12-25 定界，KI-CUPY-06）：`csr_matrix((data,
+    (rows, cols)))` 输入含重复 (row,col) 项时 SDK `hcspCoo2CsrKernel` ATU trap
+    （Xnack 0x8，进程上下文失效）。隔离取证：random/sorted 含重复均 trap、无重复
+    OK、main 线同输入 OK（12.0 特有）。替代：构造前去重/排序合并（实证 OK）；
+    或 main 线（v14.3.0）。
 
 ## 4. 数据采集与复现
 
 ```bash
+# 一键 runner（推荐；版本线自动探测 + flock 排队 + 分步超时）：
+CUDA_VISIBLE_DEVICES=1 bash mars/tests/run_all.sh
+# 2026-12-25 实跑：S0 18/18 + S1 8/8 + S2 21/21 + S3 9/9 + S4 全绿
+
 # 真机（Mars GPU 空闲卡，经排队调度；venv-cupy12 = py3.12+numpy1.26.4+Cython0.29.37）：
 export LD_LIBRARY_PATH=/opt/hpcc/ompi/lib:/opt/hpcc/lib64:/opt/hpcc/lib
 export CUDA_PATH=$HOME/fa-cudir PATH=$HOME/fa-cudir/bin:$PATH
-python validate_numpy_parity.py    # 21/21（2026-12-23 实测）
-python validate_jit_kernel.py      # 9/9（2026-12-23 实测）
-python dump_api_surface.py         # → coverage_api_12.json
+# ⚠️ 须在仓库根之外运行（仓库根 cupy/ 源码目录经 sys.path[0] 遮蔽已装 wheel）
+python validate_numpy_parity.py    # 21/21（2026-12-23 实测，2026-12-25 复核）
+python validate_jit_kernel.py      # 9/9（2026-12-23 实测，2026-12-25 复核）
+python dump_api_surface.py         # → coverage_api_12.json（2026-12-25 刷新）
 ```

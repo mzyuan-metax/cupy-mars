@@ -1,0 +1,4 @@
+SGEMM fp32  4096x4096  median 4.74 ms  29.00 TFLOPS
+DGEMM fp64  2048x2048  median 0.63 ms  27.06 TFLOPS
+FFT 1d c64   2^20        median 0.13 ms  821.6 GFLOPS
+SDK baseline done (hcBLAS + hcFFT direct calls)
