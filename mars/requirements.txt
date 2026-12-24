@@ -1,0 +1,15 @@
+# cupy-mars 新增依赖（精确版本锁定；上游依赖清单保留原位：
+# main 线 pyproject.toml/setup.py，12.0 线 setup.cfg/setup.py）
+#
+# 运行依赖（wheel 安装后 import cupy 所需）：
+numpy>=2.0,<2.7          # main 线（12.0 线为 numpy>=1.20,<1.27——见 12.0 分支同名文件）
+cuda-pathfinder          # setup.py 无条件 install_requires；hpcc 运行时分支不实际使用其加载路径
+#
+# 构建依赖（真机构建环境，离线轮子口径）：
+# Cython>=3.2,<3.3       # main 线（12.0 线：Cython>=0.29.22,<3）
+# setuptools>=77         # 12.0 线另需 _distutils_hack shim（py3.12 无 stdlib distutils）
+# wheel / packaging
+# fastrlock>=0.5         # 仅 12.0 线（运行+构建依赖；14.x 已移除）
+#
+# 可选（未装则对应特性降级）：
+# ml-dtypes              # bfloat16 dtype（离线未装未验证——见 KNOWN-ISSUES）

@@ -1,83 +1,150 @@
 # cupy-mars
 
-仓库地址：`https://github.com/mzyuan-metax/cupy-mars.git`
+[中文版](README_CN.md)
 
-## 概述
+Repository: `https://github.com/mzyuan-metax/cupy-mars.git`
 
-CuPy 是 NumPy & SciPy 的 GPU 加速实现：提供与 NumPy 兼容的 ndarray、ufunc、FFT、linalg、
-sparse、random 等 API，计算内核经运行时 JIT（NVRTC 接口）编译到 GPU 执行。本仓库将 CuPy
-移植到 Mars HTHPCC 平台：保留上游 `import cupy` 命名空间与全部 API 使用方式（零改动），
-运行时对接 hc 运行时与计算库（hcBLAS/hcRAND/hcSOLVER/hcSPARSE/hcFFT），JIT 主路径对接
-hcrtc NVRTC 等价编译器。
+## 1. Overview
 
-> 上游源：[cupy/cupy](https://github.com/cupy/cupy)（MIT License）。
-> **Mars 版本**：`cupy14.3.0-hpcc3.10.2.6`——本仓发布版本标识；其余版本线信息见 tags 与
-> [AGENTS.md](AGENTS.md)。
+CuPy is a GPU-accelerated implementation of NumPy & SciPy: it provides a
+NumPy-compatible ndarray, ufuncs, FFT, linalg, sparse, and random APIs, with
+compute kernels compiled to the GPU at runtime through an NVRTC-style JIT
+interface. This repository ports CuPy to the Mars HTHPCC platform: the upstream
+`import cupy` namespace and the full API usage are preserved unchanged, while
+the runtime binds to the hc runtime and compute libraries (hcBLAS / hcRAND /
+hcSOLVER / hcSPARSE / hcFFT), and the main JIT path binds to the hcrtc
+NVRTC-equivalent compiler.
 
-## 特性
+> Upstream source: [cupy/cupy](https://github.com/cupy/cupy) (MIT License).
+>
+> **Versions** (full support matrix):
+>
+> | Branch | Upstream version | Status | Notes |
+> |---|---|---|---|
+> | `main` (default) | v14.3.0 | Released (tag + Release + wheel) | Mainline stable line |
+> | `12.0` | v12.0.0 | Released (tag + Release + wheel) | Vendor-alignment line (hcpy generation) |
 
-**支持**：
-- NumPy 兼容 API 面（ndarray / ufunc / 广播 / 索引 / dtype 全谱含 fp16、bf16、复数）
-- 运行时 JIT 内核：`RawKernel` / `RawModule` / `ElementwiseKernel` / `ReductionKernel`
-- 归约、扫描、排序、索引 kernel
-- FFT：`cupy.fft.fft` / `ifft` / `rfft` / `fft2` / `fftn` 全族
-- linalg：`cupy.linalg.matmul` / `solve` / `inv` / `det` / `eig` / `svd` / `qr` / `cholesky`
-- sparse：`cupyx.scipy.sparse` CSR / CSC / COO / BSR 族
-- random：`cupy.random.uniform` / `normal` / `randint` / `Generator`
-- DLPack 交换、bfloat16 dtype
+## 2. Features
 
-**不支持 / 已知限制**（细节与替代路径见 [AGENTS.md](AGENTS.md) §7 与 COVERAGE.md）：
-- NCCL 多 GPU 集合通信（`cupy.cuda.nccl.available` 为 False；多 GPU 场景建议
-  torch.distributed/HCCL 编排）
-- cuTENSOR、cuSPARSELt
-- Jitify 预处理模式（`RawKernel(..., jitify=True)`）
-- LTOIR 路径、可重定位设备代码（RDC）
+**Supported**:
 
-**分支与版本特性**：
+- NumPy-compatible API surface (ndarray / ufunc / broadcasting / indexing /
+  full dtype spectrum incl. fp16 and complex)
+- Runtime JIT kernels: `RawKernel` / `RawModule` / `ElementwiseKernel` /
+  `ReductionKernel` (wnvrtc/hcrtc path)
+- Reductions, scans, sorting, indexing kernels (64-lane warp semantics)
+- FFT: `cupy.fft.fft` / `ifft` / `rfft` / `fft2` / `fftn` full family (hcFFT)
+- linalg: `matmul` / `solve` / `inv` / `det` / `svd` / `qr` / `cholesky` /
+  `eigh` / `eigvalsh` / `lstsq` (hcSOLVER path)
+- sparse: `cupyx.scipy.sparse` CSR / CSC / COO / BSR families (hcSPARSE, incl.
+  the legacy gthr API family)
+- random: `cupy.random.uniform` / `normal` / `randint` / `Generator` (hcRAND)
+- DLPack exchange header path; ndimage (main line: filter kernels green)
 
-| 分支 | 版本 | 特性要点 |
-|---|---|---|
-| `main` | v14.3.0 | 主线：稳定线，与 RAPIDS 26.12 依赖对齐 |
-| `12.0` | v12.0.0 | 厂商对齐线（hcpy 代际）；状态见 AGENTS.md |
+**Not supported / known limitations** (details and workarounds:
+[AGENTS.md](AGENTS.md) §7 and [COVERAGE.md](COVERAGE.md) §3):
 
-## 编译
+- NCCL multi-GPU collectives (`cupy.cuda.nccl` unavailable; use
+  torch.distributed/HCCL for multi-GPU)
+- CUB accelerator path (generic reduction fallback, semantics unchanged)
+- cuTENSOR, cuSPARSELt; jitify mode; LTOIR; RDC; `linalg.eig`/`eigvals`
+  (hcsolver has no geev — use `eigh`/`eigvalsh` for symmetric matrices)
+- fp32 GEMM runs at TF32-class precision (platform library behavior; use fp64
+  for strict accuracy)
 
-前置条件：Mars HTHPCC SDK（含 cu-bridge）+ Python ≥3.11 + Cython ≥3.2 + numpy ≥2.0。
+## 3. Functionality
+
+Core capability: GPU-accelerated NumPy/SciPy-compatible array computing
+(scientific computing, matrix operations, FFT, sparse linear algebra, random
+numbers, custom JIT kernels), with zero API difference from upstream.
+
+**Test coverage** (measured on real Mars GPUs; lists in `mars/reports/`,
+reproduction via `mars/tests/run_all.sh`):
+
+- **Operators**: main line 14/14 operator families pass parity checks
+  (coverage 100%); 12.0 line 13/13 involved families pass (two gaps — COO→CSR
+  duplicate entries and ndimage jitify — are itemized in
+  `mars/reports/ops-coverage.md`).
+- **Function APIs**: main line smoke surface 113/116 (support rate 97.4%;
+  gaps: eig/eigvals/csr_solve); 12.0 line 102/104 (support rate 98.1%; plus
+  9 ndimage filter items marked initially-unsupported pending deeper
+  investigation) — see `mars/reports/api-coverage.md`.
+- numpy parity 21/21, JIT kernels 9/9, SoftLink backend smoke 8/8, patch-surface
+  regression 26/26 (main) / 18/18 (12.0); both lines fully green on the
+  2026-12-25 runner run.
+
+## 4. Prompt
+
+```text
+Build and verify cupy-mars on a Mars HTHPCC real machine:
+export CUPY_INSTALL_USE_HPCC=1 CUPY_USE_CUDA_PYTHON=0
+(include whitelist excludes thrust/hctlass/cub/cute;
+ CXXFLAGS="-include climits -fpermissive")
+taskset -c 0-7 nice -n 10 python setup.py bdist_wheel
+pip install dist/cupy-*.whl
+CUDA_VISIBLE_DEVICES=<free> bash mars/tests/run_all.sh   # one-shot test suite
+python -c "import cupy; print((cupy.arange(10)*2).sum())"
+```
+
+Full version and constraints: [mars/PROMPT.md](mars/PROMPT.md).
+
+## 5. Build
 
 ```bash
 export CUPY_INSTALL_USE_HPCC=1 CUPY_USE_CUDA_PYTHON=0
 python setup.py bdist_wheel
 ```
 
-完整构建环境（cu-bridge 包装目录、include/library 路径、编译标志）见
-[AGENTS.md](AGENTS.md) §4。
+Full build environment (cu-bridge wrapper dir, include/library paths, compiler
+flags): [mars/QUICK_START.md](mars/QUICK_START.md) and
+[AGENTS.md](AGENTS.md) §4.
 
-## 验证
+## 6. Verification
 
 ```bash
-python validate_numpy_parity.py
-python validate_jit_kernel.py
-python dump_api_surface.py
+CUDA_VISIBLE_DEVICES=1 bash mars/tests/run_all.sh
 ```
 
-测试条件：Mars GPU（空闲卡）；逐项测试数据在 [AGENTS.md](AGENTS.md) §6。
+One-shot coverage: patch-surface regression / SoftLink backend smoke / numpy
+parity (21 items) / JIT kernels (9 items) / API surface dump. Condition: Mars
+GPU (free card); itemized data in [AGENTS.md](AGENTS.md) §6 and `mars/reports/`.
 
-## 运行
+## 7. Run (Demo)
 
 ```bash
 pip install cupy-14.3.0+cupy14.3.0.hpcc3.10.2.6-cp312-cp312-linux_x86_64.whl
 python -c "import cupy; a = cupy.arange(10); print((a * 2).sum())"
 ```
 
-- Demo 案例：`examples/`（上游示例目录）
-- 算子覆盖率与 API 支持率：见 COVERAGE.md
+- Upstream examples directory: `examples/` (use at your discretion); detailed
+  run instructions: [mars/QUICK_START.md](mars/QUICK_START.md).
+- Performance baseline and measurements: [mars/PERF.md](mars/PERF.md)
+  (SDK same-caliber hcBLAS/hcFFT baseline + CuPy absolute values).
 
-## Release 情况
+## 8. Requirements
 
-各版本以 tag 发布（`v14.3.0` / `v12.0.0`，与上游同名），预编译 wheel 见附件；见
-[Releases](https://github.com/mzyuan-metax/cupy-mars/releases) 页。许可与引用：见
-[LICENSE](LICENSE)（MIT）；若对您的研究有帮助，请引用原始工作（bibtex 见上游仓库
-CITATION.bib）。
+- **Hardware**: Mars GPU
+- **Software baseline**: HTHPCC SDK ≥ 3.10.2.6 (incl. cu-bridge); Python ≥3.11
+- **Key dependencies**:
+
+| Dependency | Version | Notes |
+|---|---|---|
+| numpy | ≥2.0 (main) / ≥1.20,<1.27 (12.0 line) | runtime |
+| Cython | ≥3.2,<3.3 (main) / ≥0.29.22,<3 (12.0 line) | build |
+| cuda-pathfinder | any | unconditional setup.py dependency; not actually used on the hpcc branch |
+| fastrlock | ≥0.5 | 12.0 line only |
+
+- Dependency file: [mars/requirements.txt](mars/requirements.txt) (exact pins);
+  installer: [mars/scripts/install_deps.sh](mars/scripts/install_deps.sh)
+  (offline-aware).
+
+## 9. Releases
+
+Each version is released as a tag (`v14.3.0` / `v12.0.0`, same names as
+upstream) with prebuilt wheel attachments; see the
+[Releases](https://github.com/mzyuan-metax/cupy-mars/releases) page. License
+and citation: see [LICENSE](LICENSE) (MIT); if this work helps your research,
+please cite the original work (bibtex in the upstream repository CITATION.bib).
 
 ## Disclaimer / 免责声明
 

@@ -7,7 +7,16 @@
 - **版本线**：
   - `main` = 上游 v14.3.0（主线，稳定线）；mars 版本标识 `cupy14.3.0-hpcc3.10.2.6`；
     wheel 本地版本段 `+cupy14.3.0.hpcc3.10.2.6`。
-  - `12.0` = 上游 v12.0.0（厂商对齐线，hcpy 代际）；状态见 `12.0-gap-analysis.md`。
+  - `12.0` = 上游 v12.0.0（厂商对齐线，hcpy 代际）；mars 版本标识
+    `cupy12.0.0-hpcc3.10.2.6`；wheel 本地版本段 `+cupy12.0.0.hpcc3.10.2.6`。
+    **构建验证已完成**（2026-12-23 路线 A：py3.12 + Cython 0.29.37，7 轮迭代；
+    2026-12-25 复核全绿）；差距分析 `12.0-gap-analysis.md` §7 为执行记录。
+- **两线版本差异结论**（2026-12-25 复核口径）：两线为不同上游代际（14.3.0 vs
+  12.0.0），树结构预期不同——分别构建、分别验证、分别结论。机制差异：12.0 nvrtc
+  为编译期绑定（compat 头 + SoftLink 混合，14.3 纯运行时 SoftLink）；12.0 有
+  cudnn/profiler 模块（本期排除）；12.0 Cython 0.29 + numpy 1.26 代际；12.0 cub
+  为 pure-Python stub。验证结论双线一致：parity 21/21 + JIT 9/9；12.0 特有缺口：
+  ndimage jitify（KI-CUPY-03）+ COO→CSR 重复项 trap（KI-CUPY-06）。
 - **import 命名空间**：`cupy`（不变）；**API 使用方式**：与上游零差异（numpy 式 API）。
 - **移植路线**：`use_cuda_python=False`（保留上游 Cython 直绑层
   `cupy_backends/cuda/libs/*.pyx`）+ cu-bridge 编译期符号改名（cuda*→wcuda*、
@@ -92,6 +101,8 @@
 - `validate_numpy_parity.py` / `validate_jit_kernel.py` / `dump_api_surface.py`：验证与
   覆盖率采集脚本。
 - `build_mars.sh`：构建脚本（环境变量全集见 §4）。
+- `mars/`：移植工作目录（QUICK_START/ENV/PERF/PROMPT/requirements/docs/reports/
+  benchmarks/tests/scripts；目录说明见 `mars/README.md`）。
 
 ## 4. 构建指南
 
@@ -178,7 +189,7 @@ pathfinder 加载路径）。
 15. **共享机纪律**：ht-smi 查空闲卡；GPU 测试走排队调度（gpu-run.sh）；测试毕按 PID
     精确 kill；禁 pkill -f；编译限核降 priority（taskset/nice/低 jobs）。
 
-## 6. 验证状态（真机实测，2026-12-23）
+## 6. 验证状态（真机实测，2026-12-23 / 2026-12-25 复核）
 
 - **命门验证（spike 三轮，全绿）**：hcrtc/wnvrtc JIT 编译→LLVM bitcode 容器→module
   load→launch 数值 0 错；模板内核+name expression；`-I` include；warp64 shuffle 双模式
@@ -198,6 +209,51 @@ pathfinder 加载路径）。
   CUDA_PATH=~/fa-cudir + CUPY_HPCC_INCLUDE_PATH=~/fa-cudir/include；GPU 测试经
   gpu-run.sh 排队（-g 1）。
 
+### 6.1 功能测试闭环复核（2026-12-25，双线 runner 实跑）
+
+一键 runner：`bash mars/tests/run_all.sh`（版本线自动探测；venv 自动选择；
+flock 排队；分步超时）。双线全绿：
+
+| 步骤 | main（v14.3.0） | 12.0（v12.0.0） |
+|---|---|---|
+| S0 补丁面回归（静态） | 26/26 PASS | 18/18 PASS |
+| S1 SoftLink 后端冒烟（8 项） | 8/8 PASS | 8/8 PASS |
+| S2 numpy 对拍 | 21/21 PASS | 21/21 PASS |
+| S3 JIT 内核 | 9/9 PASS | 9/9 PASS |
+| S4 API 面采集 | 485 顶层（刷新 coverage_api.json） | 454 顶层（刷新 coverage_api_12.json） |
+
+S1 覆盖四后端逐路实证：driver/runtime→libsymbol_cu（12.0 为编译期链接形态，
+libruntime_cu 映射断言兼容）、nvrtc→libruntime_cu（wnvrtc JIT）、cufft→libhcfft、
+cusparse→libhcsparse（CSR matvec 数值）+ cub/nccl 优雅降级断言。
+
+**复核新发现**（详见 `mars/docs/KNOWN-ISSUES.md`）：
+1. **KI-CUPY-01**：fp32 GEMM 为 TF32 级精度（64³ max rel ~1e-4，512³ ~6.6e-3；
+   fp64 rtol=1e-10 全绿）——平台库行为，对拍须 fp64 严格口径。
+2. **KI-CUPY-02**：旧 coverage_api.json（ndimage 5/16）为 R18 前陈旧数据——实跑
+   13/16 复现 COVERAGE.md 口径，已刷新。
+3. **KI-CUPY-06**：12.0 COO→CSR 重复项触发 hcspCoo2CsrKernel ATU trap
+   （隔离取证：sorted 重复 trap / 无重复 OK / main 同输入 OK）——已规避
+   （构造前去重）；main 线无此问题。
+4. **B-9**：验证脚本在仓库根运行会被源码 cupy/ 目录遮蔽（sys.path[0]）——
+   runner 已内置拷出运行。
+
+### 6.2 测试覆盖明细（§5A 四态清单入口）
+
+- 算子清单：`mars/reports/ops-coverage.md`（main 14/14 族 100%；12.0 13/13 涉及族，
+  缺口单列）。
+- 函数 API 清单：`mars/reports/api-coverage.md`（main 113/116=97.4%；12.0
+  102/104=98.1% + 9 项初判 ⏳；四态含原因）。
+- 机器可读数据：`coverage_api.json`（main）/ `coverage_api_12.json`（12.0），
+  2026-12-25 刷新。
+- 复现入口：`mars/tests/run_all.sh`（宣称与实跑一致，§5A runner 门禁）。
+
+### 6.3 审计记录
+
+| 日期 | 场景 | 对象 | 结论 | 命中/误报定性 | 处理 |
+|---|---|---|---|---|---|
+| 2026-12-25 | 全树红线（推送前） | cupy-mars main 树 | 首轮 FAIL → 清理后 **AUDIT PASS** | 真命中：根 `.pre-commit-config.yaml` + third_party 子模块物化的 `.github`/pre-commit 内容（80 文件，git 跟踪态——按审计技能 §3A「已跟踪→真命中」口径）；其余 5 项检查零命中 | `git rm` 移除（chore 提交）；子模块物化内容非活动工作流（GitHub 仅读仓库根 .github/workflows，根无 workflows），风险低但按 §0.3 零 CI 清理 |
+| 2026-12-25 | commit 文本审计 | 本批增量 commit message | `audit.sh --text` 零命中 | — | 见推送记录 |
+
 ## 7. 已知限制/边界
 
 见 [COVERAGE.md](COVERAGE.md) §3 不支持清单。要点：
@@ -213,12 +269,16 @@ pathfinder 加载路径）。
   （XtSetJITCallback 无对应）——cupy.fft 回调高级特性受限。
 - wheel 不含 SDK 库（NEEDED 经 LD_LIBRARY_PATH=/opt/hpcc/lib64 提供；构建
   CUPY_INSTALL_NO_RPATH=1）。
-- 12.0 对齐线：差距分析交付，构建验证排期待定（`12.0-gap-analysis.md`）。
+- **fp32 GEMM 为 TF32 级精度**（平台库行为，KI-CUPY-01）：严格精度对拍/计算用
+  fp64；fp32 大数组 matmul 按 ~1e-3 相对误差预期。
+- **12.0 对齐线构建验证已完成**（2026-12-23 路线 A；2026-12-25 复核全绿）：
+  特有缺口 ndimage jitify（KI-CUPY-03，⏳ 初判）+ COO→CSR 重复项 trap
+  （KI-CUPY-06，已规避）；其余与主线同口径（`12.0-gap-analysis.md` §7 执行记录）。
 
 ## 8. 相关技能
 
 - `mars-hpcc-offline-build`（离线真卡构建方法论，本仓构建环境即其实践）
-- `mars-hpcc-github`（发布规范：README 七节/AGENTS 八节/禁串审计/Projects 回写）
+- `mars-hpcc-github`（发布规范：README 十节/AGENTS 八节/禁串审计/Projects 回写）
 - `mars-hpcc-dev-libraries`（hcBLAS/hcRAND/hcSOLVER/hcSPARSE/hcFFT/hcCL API 参照）
 - `mars-hpcc-dev-runtime`（hc_runtime API 参照）
 - `mars-hpcc-gpu-specs`（warp 64/编译口径/踩坑清单）

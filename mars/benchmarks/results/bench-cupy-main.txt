@@ -1,0 +1,11 @@
+cupy 14.3.0+cupy14.3.0.hpcc3.10.2.6 / numpy 2.5.5
+device: Mars GPU
+op                          shape/dtype               time(ms)            metric
+matmul fp32                 4096x4096                     4.80          28.62 TFLOPS
+matmul fp64                 2048x2048                     0.65          26.30 TFLOPS
+matmul fp16                 4096x4096                     0.73         187.75 TFLOPS
+add fp32                    2^24                          0.31          649.5 GB/s
+fft 1d c64                  2^20                          0.16          655.2 GFLOPS
+fft2 c64                    1024x1024                     0.13          813.5 GFLOPS
+csr matvec f32              8192^2 nnz=2^20               0.14           14.5 GOP/s
+sort f32                    2^22                          1.45                 —

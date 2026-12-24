@@ -34,7 +34,7 @@ cupy 顶层公开 API **485** 个。分组冒烟（`coverage_api.json` 机器可
 | cupy.linalg | 25 | 24 | 21 | 87.5% | eig/eigvals（hcsolver 无 geev，§3-10）；lstsq（探针维度构造，非功能缺陷） |
 | cupy.random | 59 | 19 | 19 | 100% | — |
 | cupyx.scipy.sparse | 43 | 14 | 11 | 78.6% | csr_matvec/random_sparse（探针构造缺陷）；csr_solve（cupyx.scipy.sparse.linalg 14.3 不存在，上游面事实） |
-| cupyx.scipy.ndimage | 70 | 16 | 13 | 81.3% | gaussian_filter/mean 等（探针 'size' 关键字与 14.3 API 签名差异，非功能缺陷；filter kernel JIT 编译全绿） |
+| cupyx.scipy.ndimage | 70 | 16 | 13 | 81.3% | gaussian_filter/mean/map_coordinates（2026-12-25 补探针实证均为探针构造缺陷，功能全过——gaussian 内部像素 diff 1.2e-7；filter kernel JIT 编译全绿；旧 coverage_api.json 5/16 为 R18 前陈旧数据已刷新，见 mars/docs/KNOWN-ISSUES.md KI-CUPY-02） |
 
 **核心算子面（ndarray/ufunc/归约/FFT/linalg 主面/sparse 主面/random/sort/einsum/JIT）
 真卡对拍全绿**（§6）；未通过项均为探针构造/API 签名差异或已列明的库能力缺口。
@@ -95,20 +95,32 @@ cupy 顶层公开 API **485** 个。分组冒烟（`coverage_api.json` 机器可
 
 ## 4. 对齐线 v12.0.0（branch `12.0`）覆盖率状态
 
-- **状态**：差距分析已交付（`12.0-gap-analysis.md`）；构建验证待执行（排期见该文档
-  §6 决策记录）。路线 A（py3.12 + Cython 0.29.37）核心风险已实证解除（2026-12-23：
-  setuptools shim 下 cythonize 通过）；依赖轮子已备（wheels12/：cp312+cp310）。
-- 预期差异（相对主线）：nccl/cub 同排除；cudnn 模块存在（hcdnn 映射决策待定）；
-  profiler 模块（CUPTI 等价面）待勘察；nvrtc 为编译期绑定（需 compat 头机制，§2 已设计）。
-- 覆盖率数据格式与本文档一致（双线各一份数据，合并标注版本线）。
+- **状态：构建验证已完成**（2026-12-23 路线 A：py3.12 + Cython 0.29.37 +
+  numpy 1.26.4，7 轮构建迭代；执行记录 `12.0-gap-analysis.md` §7）。
+- **验证结论（2026-12-25 runner 复核全绿）**：numpy 对拍 21/21、JIT 9/9、
+  SoftLink 后端冒烟 8/8、补丁面回归 18/18；API 采集顶层 454（14.3 为 485——
+  12.0 面更小）：ufuncs 25/25、fft 18/18、linalg 19/21（cross=12.0 无此 API；
+  lstsq 补探针 ✅）、random 19/19、sparse 11/14（同主线探针定性）、
+  **ndimage 5/16**（filter 族 9 项走 jitify 路径 → JitifyException，
+  KI-CUPY-03 ⏳；非 filter 函数可用）——数据 `coverage_api_12.json`。
+- **12.0 特有缺口（实证）**：nccl/cub 同排除（cub=pure-Python stub 交付）；
+  cudnn/profiler 模块本期排除；nvrtc 编译期绑定 compat 头方案实证可行；
+  **COO→CSR 重复项 hcspCoo2CsrKernel ATU trap**（KI-CUPY-06，已规避：
+  构造前去重；main 线同输入正常）。
+- 四态清单（双线）：`mars/reports/api-coverage.md` / `mars/reports/ops-coverage.md`。
 
 ## 5. 数据采集与复现
 
 ```bash
-# 真机（Mars GPU 空闲卡，经排队调度）：
+# 一键 runner（推荐；版本线自动探测 + flock 排队 + 分步超时）：
+CUDA_VISIBLE_DEVICES=1 bash mars/tests/run_all.sh
+# 2026-12-25 双线实跑：main S0-S4 全绿 / 12.0 S0-S4 全绿
+
+# 分项（真机 Mars GPU 空闲卡；⚠️ 须在仓库根之外运行——仓库根 cupy/ 源码目录
+# 经 sys.path[0] 遮蔽已装 wheel）：
 export LD_LIBRARY_PATH=/opt/hpcc/ompi/lib:/opt/hpcc/lib64:/opt/hpcc/lib
 export CUDA_PATH=$HOME/fa-cudir CUPY_HPCC_INCLUDE_PATH=$HOME/fa-cudir/include
-python validate_numpy_parity.py    # 21/21（2026-12-23 实测）
-python validate_jit_kernel.py      # 9/9（2026-12-23 实测）
-python dump_api_surface.py         # → coverage_api.json
+python validate_numpy_parity.py    # 21/21（2026-12-23 实测，2026-12-25 复核）
+python validate_jit_kernel.py      # 9/9（2026-12-23 实测，2026-12-25 复核）
+python dump_api_surface.py         # → coverage_api.json（2026-12-25 刷新）
 ```
